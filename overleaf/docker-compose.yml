@@ -1,0 +1,27 @@
+version: '3'
+services:
+  sharelatex:
+    image: sharelatex/sharelatex:latest
+    container_name: sharelatex
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - "8081:80"
+    volumes:
+      - ./data/sharelatex:/var/lib/sharelatex
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:4.4
+    container_name: mongo
+    restart: unless-stopped
+    volumes:
+      - ./data/mongo:/data/db
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: unless-stopped
+    volumes:
+      - ./data/redis:/data

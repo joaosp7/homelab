@@ -1,0 +1,37 @@
+version: "3.5"
+
+services:
+  penpot-frontend:
+    image: "penpotapp/frontend:latest"
+    ports:
+      - "9001:80"
+    volumes:
+      - ./data/assets:/opt/data/assets
+    depends_on:
+      - penpot-backend
+    env_file: .env
+
+  penpot-backend:
+    image: "penpotapp/backend:latest"
+    volumes:
+      - ./data/assets:/opt/data/assets
+    depends_on:
+      - penpot-postgres
+      - penpot-redis
+    env_file: .env
+
+  penpot-postgres:
+    image: "postgres:15"
+    restart: always
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    env_file: .env
+
+  penpot-redis:
+    image: "redis:7"
+    restart: always
+
+  penpot-exporter:
+    image: "penpotapp/exporter:latest"
+    restart: always
+    env_file: .env

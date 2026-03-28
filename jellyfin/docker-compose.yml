@@ -1,0 +1,18 @@
+version: "3"
+services:
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+    volumes:
+      - ./data/config:/config
+      # Diretório centralizado de mídias fora da pasta do Jellyfin
+      - ../media/tvshows:/data/tvshows
+      - ../media/movies:/data/movies
+      - ../media/musics:/data/musics
+    ports:
+      - "8096:8096"
+    restart: unless-stopped

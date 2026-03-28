@@ -1,0 +1,57 @@
+version: '3'
+services:
+  web:
+    image: jitsi/web:stable-9646
+    container_name: jitsi-web
+    restart: unless-stopped
+    ports:
+      - '8000:80'
+      - '8443:443'
+    volumes:
+      - ./data/web/keys:/config/keys
+      - ./data/web/config:/config
+      - ./data/web/transcripts:/usr/share/jitsi-meet/transcripts
+    environment:
+      - PUBLIC_URL=${PUBLIC_URL}
+      - TZ=${TZ}
+    depends_on:
+      - prosody
+      - jicofo
+      - jvb
+
+  jicofo:
+    image: jitsi/jicofo:stable-9646
+    container_name: jitsi-jicofo
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - JICOFO_AUTH_PASSWORD=${JICOFO_AUTH_PASSWORD}
+    depends_on:
+      - prosody
+
+  prosody:
+    image: jitsi/prosody:stable-9646
+    container_name: jitsi-prosody
+    restart: unless-stopped
+    volumes:
+      - ./data/prosody/config:/config
+      - ./data/prosody/prosody-plugins-custom:/prosody-plugins-custom
+    environment:
+      - TZ=${TZ}
+      - JICOFO_AUTH_PASSWORD=${JICOFO_AUTH_PASSWORD}
+      - JVB_AUTH_PASSWORD=${JVB_AUTH_PASSWORD}
+
+  jvb:
+    image: jitsi/jvb:stable-9646
+    container_name: jitsi-jvb
+    restart: unless-stopped
+    ports:
+      - '10000:10000/udp'
+    volumes:
+      - ./data/jvb/config:/config
+    environment:
+      - TZ=${TZ}
+      - PUBLIC_URL=${PUBLIC_URL}
+      - JVB_AUTH_PASSWORD=${JVB_AUTH_PASSWORD}
+    depends_on:
+      - prosody
